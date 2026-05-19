@@ -1,0 +1,1459 @@
+openapi: 3.0.0
+info:
+  title: Chotto Showpno API
+  description: API documentation for Chotto Showpno Charity Organization
+  version: 1.0.0
+  contact:
+    name: Chotto Showpno Support
+    email: support@chottoshowpno.org
+
+servers:
+  - url: http://localhost:3000/api/v1
+    description: Development server
+  - url: https://api.chottoshowpno.org/api/v1
+    description: Production server
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    Error:
+      type: object
+      properties:
+        status:
+          type: string
+          example: error
+        message:
+          type: string
+          example: Error message here
+
+    Success:
+      type: object
+      properties:
+        status:
+          type: string
+          example: success
+        message:
+          type: string
+          example: Operation successful
+
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+          format: email
+        name:
+          type: string
+        role:
+          type: string
+          enum: [Admin, User, Volunteer]
+        profilePic:
+          type: string
+          format: uri
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    Volunteer:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        skills:
+          type: array
+          items:
+            type: string
+        availability:
+          type: string
+        status:
+          type: string
+          enum: [Active, Inactive]
+
+    Campaign:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        goal:
+          type: number
+        currentAmount:
+          type: number
+        startDate:
+          type: string
+          format: date-time
+        endDate:
+          type: string
+          format: date-time
+        status:
+          type: string
+          enum: [Active, Completed, Cancelled]
+
+    EmergencyContact:
+      type: object
+      properties:
+        id:
+          type: integer
+        Title:
+          type: string
+          example: "Dhaka Medical College Hospital"
+        PhoneNumbers:
+          type: string
+          example: "+8801234567890"
+        Address:
+          type: string
+          example: "Dhaka, Bangladesh"
+        Type:
+          type: string
+          enum: [Police, Ambulance, Fire Service]
+          example: "Ambulance"
+        Description:
+          type: string
+          example: "24/7 Emergency Services"
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    Category:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    Advisor:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        position:
+          type: string
+        bio:
+          type: string
+        image:
+          type: string
+          format: uri
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    AboutUs:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        content:
+          type: string
+        image:
+          type: string
+          format: uri
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    UserRegistration:
+      type: object
+      properties:
+        Email:
+          type: string
+          format: email
+          example: user@example.com
+        Password:
+          type: string
+          format: password
+          example: "securePassword123"
+        Name:
+          type: string
+          example: "John Doe"
+        PhoneNumber:
+          type: string
+          example: "01234567890"
+        Gender:
+          type: string
+          enum: [Male, Female, Other]
+          example: "Male"
+        Location:
+          type: string
+          example: "Dhaka, Bangladesh"
+        TeacherOrStudentID:
+          type: string
+          example: "T12345"
+        BloodDonor:
+          type: boolean
+          example: true
+        Volunteer:
+          type: boolean
+          example: false
+        Image:
+          type: string
+          format: binary
+
+    UserLogin:
+      type: object
+      properties:
+        Email:
+          type: string
+          format: email
+          example: user@example.com
+        Password:
+          type: string
+          format: password
+          example: "securePassword123"
+
+    AuthResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        message:
+          type: string
+          example: "User registered successfully."
+        data:
+          type: object
+          properties:
+            user:
+              $ref: '#/components/schemas/User'
+            token:
+              type: string
+              example: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+
+    EmergencyResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        message:
+          type: string
+          example: "Emergency contact added successfully."
+        data:
+          $ref: '#/components/schemas/EmergencyContact'
+
+    EmergencyError:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        message:
+          type: string
+          example: "Emergency contact not found."
+
+    ValidationError:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        message:
+          type: string
+          example: "Validation failed."
+        errors:
+          type: array
+          items:
+            type: object
+            properties:
+              type:
+                type: string
+                example: "field"
+              msg:
+                type: string
+                example: "Name is required."
+              path:
+                type: string
+                example: "Name"
+              location:
+                type: string
+                example: "body"
+              value:
+                type: string
+                example: ""
+
+paths:
+  /health:
+    get:
+      tags:
+        - System
+      summary: Health check endpoint
+      description: Check if the API is running properly
+      responses:
+        '200':
+          description: API is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: UP
+                  message:
+                    type: string
+                    example: API v1 is healthy
+                  timestamp:
+                    type: string
+                    format: date-time
+
+  /auth/register:
+    post:
+      tags:
+        - Authentication
+      summary: Register a new user
+      description: Create a new user account with profile picture and additional details
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - Name
+                - Email
+                - Password
+                - PhoneNumber
+              properties:
+                Name:
+                  type: string
+                  example: "John Doe"
+                Email:
+                  type: string
+                  format: email
+                  example: "user@example.com"
+                Password:
+                  type: string
+                  format: password
+                  minLength: 6
+                  maxLength: 100
+                  example: "securePassword123"
+                PhoneNumber:
+                  type: string
+                  pattern: "^[0-9]{10,15}$"
+                  example: "01234567890"
+                Gender:
+                  type: string
+                  enum: [Male, Female, Other]
+                  example: "Male"
+                Location:
+                  type: string
+                  example: "Dhaka, Bangladesh"
+                TeacherOrStudentID:
+                  type: string
+                  example: "T12345"
+                BloodDonor:
+                  type: boolean
+                  example: true
+                Volunteer:
+                  type: boolean
+                  example: false
+                Image:
+                  type: string
+                  format: binary
+      responses:
+        '201':
+          description: User registered successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '409':
+          description: User already exists
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: false
+                  message:
+                    type: string
+                    example: "User already exists with this email."
+
+  /auth/login:
+    post:
+      tags:
+        - Authentication
+      summary: User login
+      description: Authenticate user and get JWT token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserLogin'
+      responses:
+        '200':
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '401':
+          description: Authentication failed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: false
+                  message:
+                    type: string
+                    example: "Invalid email or password."
+
+  /users:
+    get:
+      tags:
+        - Users
+      summary: Get all users
+      description: Retrieve all users (Admin only)
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: List of users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/User'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden - Admin access required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    post:
+      tags:
+        - Users
+      summary: Create new user
+      description: Create a new user (Admin only)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - Name
+                - Email
+                - Password
+                - PhoneNumber
+              properties:
+                Name:
+                  type: string
+                  example: "John Doe"
+                Email:
+                  type: string
+                  format: email
+                  example: "user@example.com"
+                Password:
+                  type: string
+                  format: password
+                  minLength: 6
+                  maxLength: 100
+                  example: "securePassword123"
+                PhoneNumber:
+                  type: string
+                  pattern: "^[0-9]{10,15}$"
+                  example: "01234567890"
+                Gender:
+                  type: string
+                  enum: [Male, Female, Other]
+                  example: "Male"
+                Location:
+                  type: string
+                  example: "Dhaka, Bangladesh"
+                TeacherOrStudentID:
+                  type: string
+                  example: "T12345"
+                BloodDonor:
+                  type: boolean
+                  example: true
+                Volunteer:
+                  type: boolean
+                  example: false
+                Role:
+                  type: string
+                  enum: [Admin, User]
+                  example: "User"
+                Image:
+                  type: string
+                  format: binary
+      responses:
+        '201':
+          description: User created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "User created successfully by admin."
+                  data:
+                    $ref: '#/components/schemas/User'
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden - Admin access required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: User already exists
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: false
+                  message:
+                    type: string
+                    example: "User already exists with this email."
+
+  /users/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+        description: User ID
+    get:
+      tags:
+        - Users
+      summary: Get user by ID
+      description: Get user details by ID (Admin or self)
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: User details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden - Access denied
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: User not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    put:
+      tags:
+        - Users
+      summary: Update user
+      description: Update user details (Admin or self)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+                  format: password
+                profilePic:
+                  type: string
+                  format: binary
+      responses:
+        '200':
+          description: User updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden - Access denied
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: User not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    delete:
+      tags:
+        - Users
+      summary: Delete user
+      description: Delete a user (Admin only)
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: User deleted successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Success'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden - Admin access required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: User not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /volunteers:
+    get:
+      tags:
+        - Volunteers
+      summary: Get all volunteers
+      description: Retrieve all volunteers
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: List of volunteers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Volunteer'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /campaigns:
+    get:
+      tags:
+        - Campaigns
+      summary: Get all campaigns
+      description: Retrieve all campaigns
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: List of campaigns
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Campaign'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /emergency:
+    get:
+      tags:
+        - Emergency
+      summary: Get all emergency contacts
+      description: Retrieve all emergency contact information (Public)
+      responses:
+        '200':
+          description: List of emergency contacts
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/EmergencyContact'
+
+    post:
+      tags:
+        - Emergency
+      summary: Add emergency contact
+      description: Add a new emergency contact (Admin only)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - Title
+                - PhoneNumbers
+                - Type
+              properties:
+                Title:
+                  type: string
+                  example: "Dhaka Medical College Hospital"
+                PhoneNumbers:
+                  type: string
+                  example: "+8801234567890"
+                Address:
+                  type: string
+                  example: "Dhaka, Bangladesh"
+                Type:
+                  type: string
+                  enum: [Police, Ambulance, Fire Service]
+                  example: "Ambulance"
+                Description:
+                  type: string
+                  example: "24/7 Emergency Services"
+      responses:
+        '201':
+          description: Emergency contact created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmergencyResponse'
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden - Admin access required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /emergency/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+        description: Emergency contact ID
+    get:
+      tags:
+        - Emergency
+      summary: Get emergency contact by ID
+      description: Get emergency contact details by ID (Public)
+      responses:
+        '200':
+          description: Emergency contact details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmergencyResponse'
+        '404':
+          description: Emergency contact not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmergencyError'
+
+    put:
+      tags:
+        - Emergency
+      summary: Update emergency contact
+      description: Update emergency contact details (Admin only)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                Title:
+                  type: string
+                  example: "Dhaka Medical College Hospital"
+                PhoneNumbers:
+                  type: string
+                  example: "+8801234567890"
+                Address:
+                  type: string
+                  example: "Dhaka, Bangladesh"
+                Type:
+                  type: string
+                  enum: [Police, Ambulance, Fire Service]
+                  example: "Ambulance"
+                Description:
+                  type: string
+                  example: "24/7 Emergency Services"
+      responses:
+        '200':
+          description: Emergency contact updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmergencyResponse'
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden - Admin access required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Emergency contact not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmergencyError'
+
+    delete:
+      tags:
+        - Emergency
+      summary: Delete emergency contact
+      description: Delete an emergency contact (Admin only)
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Emergency contact deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Emergency contact deleted successfully."
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden - Admin access required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Emergency contact not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmergencyError'
+
+  /categories:
+    get:
+      tags:
+        - Categories
+      summary: Get all categories
+      description: Retrieve all campaign categories
+      responses:
+        '200':
+          description: List of categories
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Category'
+
+    post:
+      tags:
+        - Categories
+      summary: Create category
+      description: Create a new campaign category (Admin only)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - name
+              properties:
+                name:
+                  type: string
+                description:
+                  type: string
+      responses:
+        '201':
+          description: Category created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Category'
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden - Admin access required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /advisors:
+    get:
+      tags:
+        - Advisors
+      summary: Get all advisors
+      description: Retrieve all organization advisors with pagination
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+          description: Page number
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            default: 10
+          description: Number of items per page
+      responses:
+        '200':
+          description: List of advisors
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Advisor'
+                  pagination:
+                    type: object
+                    properties:
+                      currentPage:
+                        type: integer
+                        example: 1
+                      pageSize:
+                        type: integer
+                        example: 10
+                      totalPages:
+                        type: integer
+                        example: 5
+                      totalItems:
+                        type: integer
+                        example: 50
+
+    post:
+      tags:
+        - Advisors
+      summary: Add advisor
+      description: Add a new advisor (Admin only)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - Title
+                - Description
+              properties:
+                Title:
+                  type: string
+                  example: "Dr. John Smith"
+                Description:
+                  type: string
+                  example: "Senior Medical Advisor with 20 years of experience"
+                Image:
+                  type: string
+                  format: binary
+      responses:
+        '201':
+          description: Advisor added successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Advisor added successfully."
+                  data:
+                    type: object
+                    properties:
+                      UniqueID:
+                        type: integer
+                        example: 1
+                      Title:
+                        type: string
+                        example: "Dr. John Smith"
+                      Description:
+                        type: string
+                        example: "Senior Medical Advisor with 20 years of experience"
+                      Image:
+                        type: string
+                        example: "/uploads/advisors/advisor1.jpg"
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden - Admin access required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /advisors/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+        description: Advisor ID
+    get:
+      tags:
+        - Advisors
+      summary: Get advisor by ID
+      description: Get advisor details by ID
+      responses:
+        '200':
+          description: Advisor details
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      UniqueID:
+                        type: integer
+                        example: 1
+                      Title:
+                        type: string
+                        example: "Dr. John Smith"
+                      Description:
+                        type: string
+                        example: "Senior Medical Advisor with 20 years of experience"
+                      Image:
+                        type: string
+                        example: "/uploads/advisors/advisor1.jpg"
+        '404':
+          description: Advisor not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: false
+                  message:
+                    type: string
+                    example: "Advisor not found."
+
+    put:
+      tags:
+        - Advisors
+      summary: Update advisor
+      description: Update advisor details (Admin only)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                Title:
+                  type: string
+                  example: "Dr. John Smith"
+                Description:
+                  type: string
+                  example: "Senior Medical Advisor with 20 years of experience"
+                Image:
+                  type: string
+                  format: binary
+      responses:
+        '200':
+          description: Advisor updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Advisor updated successfully."
+                  data:
+                    type: object
+                    properties:
+                      UniqueID:
+                        type: integer
+                        example: 1
+                      Title:
+                        type: string
+                        example: "Dr. John Smith"
+                      Description:
+                        type: string
+                        example: "Senior Medical Advisor with 20 years of experience"
+                      Image:
+                        type: string
+                        example: "/uploads/advisors/advisor1.jpg"
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden - Admin access required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Advisor not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: false
+                  message:
+                    type: string
+                    example: "Advisor not found."
+
+    delete:
+      tags:
+        - Advisors
+      summary: Delete advisor
+      description: Delete an advisor (Admin only)
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Advisor deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Advisor removed successfully."
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden - Admin access required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Advisor not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: false
+                  message:
+                    type: string
+                    example: "Advisor not found."
+
+  /about:
+    get:
+      tags:
+        - About Us
+      summary: Get about us information
+      description: Retrieve the organization's about us information
+      responses:
+        '200':
+          description: About us information
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AboutUs'
+
+    post:
+      tags:
+        - About Us
+      summary: Update about us
+      description: Update the organization's about us information (Admin only)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - title
+                - content
+              properties:
+                title:
+                  type: string
+                content:
+                  type: string
+                image:
+                  type: string
+                  format: binary
+      responses:
+        '200':
+          description: About us information updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AboutUs'
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden - Admin access required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /mail-service:
+    post:
+      tags:
+        - Mail Service
+      summary: Send email
+      description: Send an email through the mail service
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - to
+                - subject
+                - text
+              properties:
+                to:
+                  type: string
+                  format: email
+                subject:
+                  type: string
+                text:
+                  type: string
+                html:
+                  type: string
+      responses:
+        '200':
+          description: Email sent successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Success'
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+security:
+  - bearerAuth: [] 
